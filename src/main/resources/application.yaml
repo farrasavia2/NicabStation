@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: nicab-station
+
+  config:
+    import: "optional:file:./.env[.properties]"
+
+  datasource:
+    url: jdbc:postgresql://localhost:5431/nicab_station
+    username: nicab
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+nicab:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: https://nicab-station.local
+    audience: nicab-api
+    access-token-seconds: 900
+    refresh-token-days: 7
+
+  inventory:
+    encryption-key: ${INVENTORY_ENCRYPTION_KEY}
+    hmac-key: ${INVENTORY_HMAC_KEY}
+
+  payment:
+    mock:
+      webhook-secret: ${MOCK_WEBHOOK_SECRET}
+
