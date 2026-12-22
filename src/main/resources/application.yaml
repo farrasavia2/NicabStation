@@ -45,3 +45,8 @@ nicab:
     mock:
       webhook-secret: ${MOCK_WEBHOOK_SECRET}
 
+  notification:
+    enabled: ${NOTIFICATION_ENABLED:false}
+    url: ${NOTIFICATION_URL:http://localhost:8081}
+    internal-key: ${INTERNAL_SERVICE_KEY:}
+

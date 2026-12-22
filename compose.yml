@@ -1,22 +1,94 @@
 services:
+
   postgres:
     image: postgres:16
     container_name: nicab_pgsql
     restart: unless-stopped
+
     environment:
       POSTGRES_DB: nicab_station
-      POSTGRES_USER : nicab
-      POSTGRES_PASSWORD : ${POSTGRES_PASSWORD}
+      POSTGRES_USER: nicab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
     ports:
       - "127.0.0.1:5431:5432"
+
     volumes:
-      - "postgres_data:/var/lib/postgresql/data"
+      - postgres_data:/var/lib/postgresql/data
+
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nicab -d nicab_station"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  nicab-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/nicab_station
+      SPRING_DATASOURCE_USERNAME: nicab
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      INVENTORY_ENCRYPTION_KEY: ${INVENTORY_ENCRYPTION_KEY}
+      INVENTORY_HMAC_KEY: ${INVENTORY_HMAC_KEY}
+      MOCK_WEBHOOK_SECRET: ${MOCK_WEBHOOK_SECRET}
+
+      NOTIFICATION_ENABLED: "true"
+      NOTIFICATION_URL: http://notification-service:8081
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notification-db:
+    image: postgres:16
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: nicab_notification
+      POSTGRES_USER: notification
+      POSTGRES_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+
+    volumes:
+      - notification_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U notification -d nicab_notification"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://notification-db:5432/nicab_notification
+      SPRING_DATASOURCE_USERNAME: notification
+      SPRING_DATASOURCE_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+
+    depends_on:
+      notification-db:
+        condition: service_healthy
 
 volumes:
-    postgres_data:
+  postgres_data:
+  notification_data:

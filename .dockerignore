@@ -1,0 +1,9 @@
+.git
+.idea
+target
+.env
+.env.*
+*.iml
+*.log
+notification-service
+docs

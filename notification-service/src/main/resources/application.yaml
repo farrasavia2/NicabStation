@@ -1,0 +1,24 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: notification-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/nicab_notification
+    username: notification
+    password: ${NOTIFICATION_DB_PASSWORD}
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+notification:
+  internal-key: ${INTERNAL_SERVICE_KEY}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
